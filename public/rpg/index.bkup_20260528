@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THE CONVERGENCE — Realm Navigation Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Orbitron:wght@400;700;900&family=Uncial+Antiqua&family=Special+Elite&family=Exo+2:wght@200;400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  /* Sci-Fi */
+  --sf-primary: #00d4ff;
+  --sf-secondary: #0077aa;
+  --sf-accent: #00ffcc;
+  --sf-bg: #020d18;
+  --sf-panel: rgba(0,20,40,0.92);
+  /* Fantasy */
+  --fa-primary: #d4a017;
+  --fa-secondary: #8b5e0a;
+  --fa-accent: #e8c96a;
+  --fa-bg: #0d0a04;
+  --fa-panel: rgba(25,16,4,0.92);
+  /* Cosmic Horror */
+  --ch-primary: #7a2fa8;
+  --ch-secondary: #3d1056;
+  --ch-accent: #c084fc;
+  --ch-bg: #06020e;
+  --ch-panel: rgba(12,4,22,0.95);
+  /* Cyberpunk */
+  --cp-primary: #ff2d78;
+  --cp-secondary: #8b0033;
+  --cp-accent: #ffe600;
+  --cp-bg: #0a0005;
+  --cp-panel: rgba(18,0,10,0.92);
+  /* Global */
+  --void: #04020a;
+  --star-white: rgba(255,255,255,0.85);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  min-height: 100vh;
+  background: var(--void);
+  color: #ccc;
+  font-family: 'Exo 2', sans-serif;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ══ STARFIELD CANVAS ══ */
+#stars-canvas {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+
+/* ══ NEBULA LAYERS ══ */
+.nebula {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 40% at 15% 25%, rgba(0,100,180,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 50% at 85% 70%, rgba(120,20,180,0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 90%, rgba(200,20,80,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 35% 45% at 70% 10%, rgba(180,130,20,0.07) 0%, transparent 70%);
+}
+
+/* ══ SCANLINES ══ */
+.scanlines {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.025;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.3) 3px, rgba(255,255,255,0.3) 4px);
+}
+
+/* ══ LAYOUT ══ */
+.page { position: relative; z-index: 10; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+/* ══ MASTER HEADER ══ */
+.master-header {
+  text-align: center;
+  padding: 5rem 0 2rem;
+  animation: headerDrop 1s cubic-bezier(0.16,1,0.3,1) both;
+}
+
+@keyframes headerDrop {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.convergence-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.62rem; letter-spacing: 0.5em; text-transform: uppercase;
+  color: rgba(180,160,220,0.5);
+  margin-bottom: 1rem;
+}
+
+.master-title {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  line-height: 0.9;
+  background: linear-gradient(135deg, #00d4ff 0%, #d4a017 33%, #c084fc 66%, #ff2d78 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleShimmer 8s linear infinite;
+  background-size: 300% 300%;
+}
+
+@keyframes titleShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.master-sub {
+  font-family: 'Special Elite', monospace;
+  font-size: 0.9rem;
+  color: rgba(200,185,230,0.45);
+  letter-spacing: 0.2em;
+  margin-top: 1rem;
+}
+
+/* 4-gem divider */
+.gem-divider {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.6rem; margin: 2rem auto;
+}
+
+.gem-divider span {
+  width: 10px; height: 10px;
+  transform: rotate(45deg);
+  display: inline-block; flex-shrink: 0;
+}
+
+.gem-divider .line { flex: 1; max-width: 180px; height: 1px; transform: none; background: linear-gradient(90deg, transparent, rgba(150,120,200,0.3), transparent); }
+.gem-sf   { background: var(--sf-primary);  box-shadow: 0 0 10px var(--sf-primary); }
+.gem-fa   { background: var(--fa-primary);  box-shadow: 0 0 10px var(--fa-primary); }
+.gem-ch   { background: var(--ch-primary);  box-shadow: 0 0 10px var(--ch-primary); }
+.gem-cp   { background: var(--cp-primary);  box-shadow: 0 0 10px var(--cp-primary); }
+
+/* ══ FACTION TABS ══ */
+.faction-tabs {
+  display: flex; gap: 0; justify-content: center;
+  margin: 0 auto 3rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  width: fit-content; overflow: hidden;
+  border-radius: 4px;
+}
+
+.faction-tab {
+  padding: 0.55rem 1.4rem;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem; letter-spacing: 0.25em;
+  text-transform: uppercase;
+  border: none; background: rgba(255,255,255,0.03);
+  color: rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: all 0.25s;
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.faction-tab:last-child { border-right: none; }
+
+.faction-tab:hover, .faction-tab.active { color: #fff; }
+.faction-tab.t-sf:hover,  .faction-tab.t-sf.active  { background: rgba(0,180,240,0.15); color: var(--sf-primary); }
+.faction-tab.t-fa:hover,  .faction-tab.t-fa.active  { background: rgba(200,140,20,0.15); color: var(--fa-accent); }
+.faction-tab.t-ch:hover,  .faction-tab.t-ch.active  { background: rgba(120,30,160,0.2); color: var(--ch-accent); }
+.faction-tab.t-cp:hover,  .faction-tab.t-cp.active  { background: rgba(255,40,100,0.15); color: var(--cp-primary); }
+
+/* ══ FACTION SECTIONS ══ */
+.faction-section {
+  margin-bottom: 5rem;
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.faction-section.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Faction header bands ── */
+.faction-header {
+  position: relative; overflow: hidden;
+  padding: 2.2rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  border-left-width: 4px; border-left-style: solid;
+}
+
+.faction-header::before {
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  opacity: 0.08;
+}
+
+.faction-header * { position: relative; z-index: 1; }
+
+/* Sci-Fi band */
+.fh-sf {
+  border-left-color: var(--sf-primary);
+  background: var(--sf-panel);
+}
+.fh-sf::before {
+  background: repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(0,212,255,0.15) 20px, rgba(0,212,255,0.15) 21px),
+              repeating-linear-gradient(0deg,  transparent, transparent 20px, rgba(0,212,255,0.08) 20px, rgba(0,212,255,0.08) 21px);
+}
+
+/* Fantasy band */
+.fh-fa {
+  border-left-color: var(--fa-primary);
+  background: var(--fa-panel);
+}
+.fh-fa::before {
+  background-image: radial-gradient(circle at 10% 50%, rgba(212,160,23,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 90% 50%, rgba(212,160,23,0.1) 0%, transparent 50%);
+}
+
+/* Cosmic Horror band */
+.fh-ch {
+  border-left-color: var(--ch-primary);
+  background: var(--ch-panel);
+}
+.fh-ch::before {
+  background: radial-gradient(ellipse 80% 100% at 50% 50%, rgba(120,30,170,0.25) 0%, transparent 80%);
+}
+
+/* Cyberpunk band */
+.fh-cp {
+  border-left-color: var(--cp-primary);
+  background: var(--cp-panel);
+}
+.fh-cp::before {
+  background: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,45,120,0.04) 4px, rgba(255,45,120,0.04) 5px);
+}
+
+.faction-glyph {
+  font-size: 3.5rem; line-height: 1; flex-shrink: 0;
+  filter: drop-shadow(0 0 12px currentColor);
+}
+
+.fh-sf  .faction-glyph { color: var(--sf-primary);  }
+.fh-fa  .faction-glyph { color: var(--fa-primary);  }
+.fh-ch  .faction-glyph { color: var(--ch-accent);   }
+.fh-cp  .faction-glyph { color: var(--cp-primary);  }
+
+.faction-meta {}
+
+.faction-designation {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem; letter-spacing: 0.4em; text-transform: uppercase;
+  margin-bottom: 0.35rem;
+}
+
+.fh-sf  .faction-designation { color: rgba(0,212,255,0.55); }
+.fh-fa  .faction-designation { color: rgba(212,160,23,0.55); }
+.fh-ch  .faction-designation { color: rgba(192,132,252,0.55); }
+.fh-cp  .faction-designation { color: rgba(255,45,120,0.55); }
+
+.faction-name {
+  font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.4rem;
+}
+
+.fh-sf  .faction-name { font-family: 'Orbitron', monospace; color: #e0f8ff; }
+.fh-fa  .faction-name { font-family: 'Cinzel', serif; color: #fff8e0; font-size: 2rem; }
+.fh-ch  .faction-name { font-family: 'Cinzel', serif; color: #f0e8ff; font-style: italic; }
+.fh-cp  .faction-name { font-family: 'Orbitron', monospace; color: #ffe0ee; font-size: 1.5rem; }
+
+.faction-lore {
+  font-size: 0.85rem; font-style: italic;
+  line-height: 1.5;
+}
+
+.fh-sf  .faction-lore { color: rgba(150,220,255,0.5); }
+.fh-fa  .faction-lore { color: rgba(220,185,120,0.5); font-family: 'Special Elite'; }
+.fh-ch  .faction-lore { color: rgba(180,140,220,0.5); }
+.fh-cp  .faction-lore { color: rgba(255,160,200,0.5); }
+
+/* ── STATUS STRIP ── */
+.status-strip {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  padding: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+  border-left: 2px solid;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.55rem; letter-spacing: 0.15em;
+  background: rgba(0,0,0,0.4);
+}
+
+.ss-sf  { border-color: var(--sf-primary); color: rgba(0,200,240,0.5); }
+.ss-fa  { border-color: var(--fa-primary); color: rgba(200,155,20,0.5); }
+.ss-ch  { border-color: var(--ch-primary); color: rgba(160,80,220,0.5); }
+.ss-cp  { border-color: var(--cp-primary); color: rgba(255,45,120,0.5); }
+
+.status-dot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  margin-right: 0.4em; vertical-align: middle;
+  animation: statusBlink 2s step-start infinite;
+}
+
+@keyframes statusBlink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+.ss-sf  .status-dot { background: var(--sf-primary); box-shadow: 0 0 6px var(--sf-primary); }
+.ss-fa  .status-dot { background: var(--fa-primary); box-shadow: 0 0 6px var(--fa-primary); animation-delay: 0.3s; }
+.ss-ch  .status-dot { background: var(--ch-accent);  box-shadow: 0 0 6px var(--ch-accent); animation-delay: 0.6s; }
+.ss-cp  .status-dot { background: var(--cp-primary); box-shadow: 0 0 6px var(--cp-primary); animation-delay: 0.9s; }
+
+/* ══ NAV GRID ══ */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+/* ══ NAV CARD ══ */
+.nav-card {
+  position: relative; display: block; text-decoration: none;
+  padding: 1.5rem 1.3rem 1.3rem;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  cursor: pointer;
+}
+
+.nav-card:hover { transform: translateY(-5px) scale(1.015); }
+
+/* Sci-Fi cards */
+.card-sf {
+  background: rgba(0,15,30,0.95);
+  border: 1px solid rgba(0,180,230,0.18);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+.card-sf::before {
+  content: ''; position: absolute; top: -1px; right: 14px;
+  width: 30px; height: 2px;
+  background: var(--sf-primary); box-shadow: 0 0 8px var(--sf-primary);
+  transition: width 0.3s;
+}
+
+.card-sf:hover { border-color: rgba(0,212,255,0.5); box-shadow: 0 0 20px rgba(0,212,255,0.12), inset 0 0 20px rgba(0,212,255,0.04); }
+.card-sf:hover::before { width: 60px; }
+
+/* Fantasy cards */
+.card-fa {
+  background: rgba(18,12,2,0.96);
+  border: 1px solid rgba(140,90,10,0.3);
+  border-top: 2px solid rgba(212,160,23,0.4);
+  border-bottom: 2px solid rgba(212,160,23,0.4);
+}
+
+.card-fa::before {
+  content: '✦'; position: absolute; top: 0.6rem; right: 0.8rem;
+  font-size: 0.6rem; color: rgba(212,160,23,0.25);
+  transition: color 0.3s;
+}
+
+.card-fa::after {
+  content: '✦'; position: absolute; bottom: 0.6rem; left: 0.8rem;
+  font-size: 0.6rem; color: rgba(212,160,23,0.25);
+  transition: color 0.3s;
+}
+
+.card-fa:hover { border-color: rgba(212,160,23,0.6); box-shadow: 0 0 24px rgba(212,160,23,0.1), inset 0 0 20px rgba(212,160,23,0.04); }
+.card-fa:hover::before, .card-fa:hover::after { color: rgba(212,160,23,0.7); }
+
+/* Cosmic Horror cards */
+.card-ch {
+  background: rgba(8,2,16,0.97);
+  border: 1px solid rgba(120,30,170,0.25);
+  border-radius: 2px;
+}
+
+.card-ch::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at var(--mx, 50%) var(--my, 50%), rgba(140,50,200,0.08) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.4s;
+  pointer-events: none;
+}
+
+.card-ch:hover { border-color: rgba(192,132,252,0.45); box-shadow: 0 0 30px rgba(120,30,170,0.2); }
+.card-ch:hover::before { opacity: 1; }
+
+/* Cyberpunk cards */
+.card-cp {
+  background: rgba(12,2,8,0.96);
+  border: 1px solid rgba(200,20,80,0.2);
+  border-left: 3px solid var(--cp-primary);
+}
+
+.card-cp::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 0; height: 2px;
+  background: var(--cp-accent);
+  transition: width 0.4s ease;
+}
+
+.card-cp:hover { border-color: rgba(255,45,120,0.5); box-shadow: 0 0 24px rgba(255,45,120,0.12), inset 0 0 16px rgba(255,45,120,0.03); }
+.card-cp:hover::after { width: 100%; }
+
+/* Card internals */
+.card-icon {
+  font-size: 2rem; line-height: 1; margin-bottom: 0.9rem; display: block;
+}
+
+.card-sf   .card-icon { filter: drop-shadow(0 0 8px var(--sf-primary)); }
+.card-fa   .card-icon { filter: drop-shadow(0 0 8px var(--fa-primary)); }
+.card-ch   .card-icon { filter: drop-shadow(0 0 10px var(--ch-accent)); }
+.card-cp   .card-icon { filter: drop-shadow(0 0 8px var(--cp-primary)); }
+
+.card-id {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.52rem; letter-spacing: 0.35em;
+  margin-bottom: 0.4rem;
+}
+
+.card-sf   .card-id { color: rgba(0,200,240,0.4); }
+.card-fa   .card-id { color: rgba(200,155,20,0.4); font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.25em; }
+.card-ch   .card-id { color: rgba(160,100,220,0.45); }
+.card-cp   .card-id { color: rgba(255,45,120,0.45); }
+
+.card-title {
+  font-size: 1.05rem; font-weight: 700;
+  margin-bottom: 0.55rem; line-height: 1.2;
+  transition: color 0.2s;
+}
+
+.card-sf   .card-title { font-family: 'Orbitron', monospace; font-size: 0.85rem; color: #c8f0ff; letter-spacing: 0.06em; }
+.card-fa   .card-title { font-family: 'Cinzel', serif; color: #fff4d6; font-size: 1.05rem; }
+.card-ch   .card-title { font-family: 'Cinzel', serif; color: #ede0ff; font-style: italic; }
+.card-cp   .card-title { font-family: 'Orbitron', monospace; font-size: 0.8rem; color: #ffd0e8; letter-spacing: 0.05em; }
+
+.card-sf:hover   .card-title { color: var(--sf-primary); }
+.card-fa:hover   .card-title { color: var(--fa-accent); }
+.card-ch:hover   .card-title { color: var(--ch-accent); }
+.card-cp:hover   .card-title { color: var(--cp-accent); }
+
+.card-desc {
+  font-size: 0.84rem; line-height: 1.55;
+  font-style: italic;
+}
+
+.card-sf   .card-desc { color: rgba(140,210,240,0.5); }
+.card-fa   .card-desc { color: rgba(210,180,120,0.5); font-family: 'Special Elite'; font-style: normal; font-size: 0.78rem; }
+.card-ch   .card-desc { color: rgba(170,130,210,0.5); }
+.card-cp   .card-desc { color: rgba(240,160,190,0.48); }
+
+.card-arrow {
+  position: absolute; bottom: 1rem; right: 1.1rem;
+  font-size: 0.85rem; opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.card-sf   .card-arrow { color: var(--sf-primary); font-family: 'Orbitron'; font-size: 0.7rem; }
+.card-fa   .card-arrow { color: var(--fa-primary); }
+.card-ch   .card-arrow { color: var(--ch-accent); }
+.card-cp   .card-arrow { color: var(--cp-accent); font-family: 'Orbitron'; font-size: 0.7rem; }
+
+.nav-card:hover .card-arrow { opacity: 1; transform: translateX(0); }
+
+/* ══ COSMIC RIFT SEPARATOR ══ */
+.rift {
+  display: flex; align-items: center; gap: 1rem;
+  margin: 4rem 0; padding: 0;
+}
+
+.rift-line {
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(150,100,200,0.3), transparent);
+}
+
+.rift-center {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem; letter-spacing: 0.4em;
+  color: rgba(150,100,200,0.35);
+  white-space: nowrap;
+}
+
+/* ══ CONVERGENCE FOOTER ══ */
+.convergence-footer {
+  margin-top: 5rem; text-align: center;
+  border-top: 1px solid rgba(150,100,200,0.15);
+  padding-top: 2.5rem;
+}
+
+.footer-quad {
+  display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.footer-faction {
+  text-align: center;
+}
+
+.footer-faction-name {
+  font-size: 0.6rem; letter-spacing: 0.3em; font-family: 'Orbitron', monospace;
+  text-transform: uppercase; margin-bottom: 0.25rem;
+}
+
+.footer-faction-value {
+  font-size: 1.3rem;
+}
+
+.ff-sf { color: var(--sf-primary); }
+.ff-fa { color: var(--fa-primary); }
+.ff-ch { color: var(--ch-accent); }
+.ff-cp { color: var(--cp-primary); }
+
+.footer-quote {
+  font-family: 'Special Elite', monospace;
+  font-size: 0.82rem; font-style: italic;
+  color: rgba(180,160,220,0.3);
+  line-height: 1.8; max-width: 600px; margin: 0 auto 1rem;
+}
+
+.footer-copy {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.52rem; letter-spacing: 0.3em;
+  color: rgba(150,120,200,0.25);
+}
+
+#runtime {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem; letter-spacing: 0.2em;
+  color: rgba(150,120,200,0.35);
+  margin-top: 0.5rem;
+}
+
+/* ══ ANIMATIONS ══ */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.nav-card { animation: cardIn 0.5s ease both; }
+.nav-card:nth-child(1) { animation-delay: 0.05s; }
+.nav-card:nth-child(2) { animation-delay: 0.12s; }
+.nav-card:nth-child(3) { animation-delay: 0.19s; }
+.nav-card:nth-child(4) { animation-delay: 0.26s; }
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--sf-primary), var(--ch-primary), var(--cp-primary)); }
+
+/* ══ MOBILE ══ */
+@media (max-width: 600px) {
+  .faction-tabs { flex-wrap: wrap; width: 100%; }
+  .faction-tab  { flex: 1; min-width: 45%; font-size: 0.5rem; padding: 0.5rem 0.6rem; }
+  .faction-header { flex-direction: column; text-align: center; padding: 1.5rem 1rem; }
+  .footer-quad { gap: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="nebula"></div>
+<div class="scanlines"></div>
+
+<div class="page">
+
+  <!-- ══ MASTER HEADER ══ -->
+  <header class="master-header">
+    <p class="convergence-label">◈ &nbsp; multi-realm navigation system &nbsp; ◈</p>
+    <h1 class="master-title">THE CONVERGENCE</h1>
+    <p class="master-sub">Four Realms. One Portal. Infinite Paths.</p>
+
+    <div class="gem-divider">
+      <div class="line"></div>
+      <span class="gem-sf"></span>
+      <span class="gem-fa"></span>
+      <span class="gem-ch"></span>
+      <span class="gem-cp"></span>
+      <div class="line"></div>
+    </div>
+
+    <!-- Faction tabs -->
+    <div class="faction-tabs" role="navigation" aria-label="Faction quick-jump">
+      <button class="faction-tab t-sf" onclick="scrollToFaction('sf')">⬡ &nbsp;SCI-FI</button>
+      <button class="faction-tab t-fa" onclick="scrollToFaction('fa')">✦ &nbsp;FANTASY</button>
+      <button class="faction-tab t-ch" onclick="scrollToFaction('ch')">☿ &nbsp;COSMIC HORROR</button>
+      <button class="faction-tab t-cp" onclick="scrollToFaction('cp')">◉ &nbsp;CYBERPUNK</button>
+    </div>
+  </header>
+
+
+  <!-- ════════════════════════════════════════
+       SECTOR I — SCI-FI
+  ════════════════════════════════════════ -->
+  <section class="faction-section" id="sect-sf" aria-label="Sci-Fi Sector">
+
+    <div class="faction-header fh-sf">
+      <div class="faction-glyph">⬡</div>
+      <div class="faction-meta">
+        <div class="faction-designation">Sector I &nbsp;·&nbsp; Deep-Space Dominion</div>
+        <div class="faction-name">STARFALL NEXUS</div>
+        <div class="faction-lore">Where stellar empires rise and fall between heartbeats, and cold logic governs the fate of a billion suns.</div>
+      </div>
+    </div>
+
+    <div class="status-strip ss-sf">
+      <span><span class="status-dot"></span>UPLINK NOMINAL</span>
+      <span>SECTOR CLEARANCE: OMEGA-7</span>
+      <span>FLEET STATUS: DEPLOYED</span>
+      <span>WARP CORE: STABLE</span>
+      <span>THREAT LEVEL: MODERATE</span>
+    </div>
+
+    <nav class="nav-grid">
+      <a href="#" class="nav-card card-sf">
+        <span class="card-icon">🚀</span>
+        <div class="card-id">ZONE::0x01</div>
+        <div class="card-title">COMMAND BRIDGE</div>
+        <div class="card-desc">Fleet command, tactical overlays, and live star-chart telemetry from the front lines.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-sf">
+        <span class="card-icon">🤖</span>
+        <div class="card-id">ZONE::0x02</div>
+        <div class="card-title">SYNTHETIC LAB</div>
+        <div class="card-desc">AI uplink hub, android unit registry, and experimental cognition research archives.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-sf">
+        <span class="card-icon">🌌</span>
+        <div class="card-id">ZONE::0x03</div>
+        <div class="card-title">VOID CHARTS</div>
+        <div class="card-desc">Uncharted nebulae, anomaly logs, and the dead coordinates of civilisations past.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-sf">
+        <span class="card-icon">⚛️</span>
+        <div class="card-id">ZONE::0x04</div>
+        <div class="card-title">WARP DRIVES</div>
+        <div class="card-desc">FTL propulsion research, subspace tunnelling records, and fold-space incident reports.</div>
+        <span class="card-arrow">→</span>
+      </a>
+    </nav>
+  </section>
+
+  <div class="rift" role="separator">
+    <div class="rift-line"></div>
+    <div class="rift-center">✦ &nbsp; REALM BOUNDARY &nbsp; ✦</div>
+    <div class="rift-line"></div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════
+       SECTOR II — FANTASY
+  ════════════════════════════════════════ -->
+  <section class="faction-section" id="sect-fa" aria-label="Fantasy Realm">
+
+    <div class="faction-header fh-fa">
+      <div class="faction-glyph">⚜️</div>
+      <div class="faction-meta">
+        <div class="faction-designation">Realm II &nbsp;·&nbsp; The Undying Kingdoms</div>
+        <div class="faction-name">Aethermoor</div>
+        <div class="faction-lore">Ancient oaths bind the land together, yet the old gods stir once more, and the wards are crumbling.</div>
+      </div>
+    </div>
+
+    <div class="status-strip ss-fa">
+      <span><span class="status-dot"></span>REALM STABLE</span>
+      <span>WARDS: WEAKENING</span>
+      <span>MANA TIDES: SURGING</span>
+      <span>KING'S ROAD: OPEN</span>
+      <span>ELDER SEALS: 3 of 7 INTACT</span>
+    </div>
+
+    <nav class="nav-grid">
+      <a href="#" class="nav-card card-fa">
+        <span class="card-icon">🏰</span>
+        <div class="card-id">Chronicle I</div>
+        <div class="card-title">The High Citadel</div>
+        <div class="card-desc">Seat of the Sovereign Council. Where law, ambition, and treachery share the same hall.</div>
+        <span class="card-arrow">⟶</span>
+      </a>
+      <a href="#" class="nav-card card-fa">
+        <span class="card-icon">🧙</span>
+        <div class="card-id">Chronicle II</div>
+        <div class="card-title">The Arcane Tower</div>
+        <div class="card-desc">Spire of the mage-lords. Forbidden rites, shattered experiments, and the smell of burnt æther.</div>
+        <span class="card-arrow">⟶</span>
+      </a>
+      <a href="#" class="nav-card card-fa">
+        <span class="card-icon">🌲</span>
+        <div class="card-id">Chronicle III</div>
+        <div class="card-title">The Whispering Wood</div>
+        <div class="card-desc">Where the fey walk beside the living, and trees remember names that time has forgotten.</div>
+        <span class="card-arrow">⟶</span>
+      </a>
+      <a href="#" class="nav-card card-fa">
+        <span class="card-icon">⚔️</span>
+        <div class="card-id">Chronicle IV</div>
+        <div class="card-title">The War Forge</div>
+        <div class="card-desc">Iron and oath hammered into legend. Blades that have tasted the blood of kings and gods alike.</div>
+        <span class="card-arrow">⟶</span>
+      </a>
+    </nav>
+  </section>
+
+  <div class="rift" role="separator">
+    <div class="rift-line"></div>
+    <div class="rift-center">☿ &nbsp; SANITY THRESHOLD &nbsp; ☿</div>
+    <div class="rift-line"></div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════
+       SECTOR III — COSMIC HORROR
+  ════════════════════════════════════════ -->
+  <section class="faction-section" id="sect-ch" aria-label="Cosmic Horror Domain">
+
+    <div class="faction-header fh-ch">
+      <div class="faction-glyph">🌀</div>
+      <div class="faction-meta">
+        <div class="faction-designation">Beyond III &nbsp;·&nbsp; The Outer Darkness</div>
+        <div class="faction-name">The Nameless Deep</div>
+        <div class="faction-lore">It was here before stars were named. It will persist after their final light gutters into the cold between worlds.</div>
+      </div>
+    </div>
+
+    <div class="status-strip ss-ch">
+      <span><span class="status-dot"></span>REALITY INTEGRITY: COMPROMISED</span>
+      <span>VEIL THICKNESS: THINNING</span>
+      <span>SANITY BASELINE: UNMEASURED</span>
+      <span>SEALS: BROKEN</span>
+    </div>
+
+    <nav class="nav-grid">
+      <a href="#" class="nav-card card-ch">
+        <span class="card-icon">📖</span>
+        <div class="card-id">TOME·Ⅰ</div>
+        <div class="card-title">The Forbidden Library</div>
+        <div class="card-desc">Texts that rewrite themselves overnight. Knowledge that costs more than the reader anticipated.</div>
+        <span class="card-arrow">↝</span>
+      </a>
+      <a href="#" class="nav-card card-ch">
+        <span class="card-icon">🐙</span>
+        <div class="card-id">TOME·Ⅱ</div>
+        <div class="card-title">The Sunken Cathedral</div>
+        <div class="card-desc">A place of worship that predates all known faiths — and still holds services beneath six miles of black water.</div>
+        <span class="card-arrow">↝</span>
+      </a>
+      <a href="#" class="nav-card card-ch">
+        <span class="card-icon">🌑</span>
+        <div class="card-id">TOME·Ⅲ</div>
+        <div class="card-title">The Black Observatory</div>
+        <div class="card-desc">Telescopes that see too far. Astronomers who saw something look back, and never spoke again.</div>
+        <span class="card-arrow">↝</span>
+      </a>
+      <a href="#" class="nav-card card-ch">
+        <span class="card-icon">🕳️</span>
+        <div class="card-id">TOME·Ⅳ</div>
+        <div class="card-title">The Threshold</div>
+        <div class="card-desc">A door that cannot be locked. What waits on the other side has already noticed you are reading this.</div>
+        <span class="card-arrow">↝</span>
+      </a>
+    </nav>
+  </section>
+
+  <div class="rift" role="separator">
+    <div class="rift-line"></div>
+    <div class="rift-center">◉ &nbsp; SIGNAL BREACH &nbsp; ◉</div>
+    <div class="rift-line"></div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════
+       SECTOR IV — CYBERPUNK
+  ════════════════════════════════════════ -->
+  <section class="faction-section" id="sect-cp" aria-label="Cyberpunk District">
+
+    <div class="faction-header fh-cp">
+      <div class="faction-glyph">◉</div>
+      <div class="faction-meta">
+        <div class="faction-designation">District IV &nbsp;·&nbsp; Neon Sprawl</div>
+        <div class="faction-name">CHROME//CITY</div>
+        <div class="faction-lore">Megacorps own the sky. The street owns everything else. Living in between is the only real rebellion left.</div>
+      </div>
+    </div>
+
+    <div class="status-strip ss-cp">
+      <span><span class="status-dot"></span>JACK-IN: ACTIVE</span>
+      <span>CORP SURVEILLANCE: HIGH</span>
+      <span>GRID STABILITY: 67%</span>
+      <span>BLACK MARKET: OPEN</span>
+      <span>THREAT: LETHAL</span>
+    </div>
+
+    <nav class="nav-grid">
+      <a href="#" class="nav-card card-cp">
+        <span class="card-icon">🏙️</span>
+        <div class="card-id">DIST::0xA1</div>
+        <div class="card-title">NEON UNDERCITY</div>
+        <div class="card-desc">Rain-slicked alleys, back-room deals, and the soft hum of a thousand illegal aug-mods running hot.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-cp">
+        <span class="card-icon">💾</span>
+        <div class="card-id">DIST::0xA2</div>
+        <div class="card-title">THE DATACORE</div>
+        <div class="card-desc">Stolen corporate intel, ghost ICE layers, and a graveyard of failed netrunners' echoes.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-cp">
+        <span class="card-icon">🔬</span>
+        <div class="card-id">DIST::0xA3</div>
+        <div class="card-title">AUGMENT CLINIC</div>
+        <div class="card-desc">Discount chrome, black-label bioware, and a surgeon whose hands are steadier than any human's.</div>
+        <span class="card-arrow">→</span>
+      </a>
+      <a href="#" class="nav-card card-cp">
+        <span class="card-icon">📡</span>
+        <div class="card-id">DIST::0xA4</div>
+        <div class="card-title">GHOST UPLINK</div>
+        <div class="card-desc">Encrypted comms, pirate broadcast towers, and a frequency the corps haven't found — yet.</div>
+        <span class="card-arrow">→</span>
+      </a>
+    </nav>
+  </section>
+
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="convergence-footer">
+    <div class="gem-divider" style="max-width:400px; margin:0 auto 2rem;">
+      <div class="line"></div>
+      <span class="gem-sf"></span>
+      <span class="gem-fa"></span>
+      <span class="gem-ch"></span>
+      <span class="gem-cp"></span>
+      <div class="line"></div>
+    </div>
+
+    <div class="footer-quad">
+      <div class="footer-faction">
+        <div class="footer-faction-name ff-sf">Sci-Fi</div>
+        <div class="footer-faction-value ff-sf">⬡</div>
+      </div>
+      <div class="footer-faction">
+        <div class="footer-faction-name ff-fa">Fantasy</div>
+        <div class="footer-faction-value ff-fa">✦</div>
+      </div>
+      <div class="footer-faction">
+        <div class="footer-faction-name ff-ch">Cosmic Horror</div>
+        <div class="footer-faction-value ff-ch">☿</div>
+      </div>
+      <div class="footer-faction">
+        <div class="footer-faction-name ff-cp">Cyberpunk</div>
+        <div class="footer-faction-value ff-cp">◉</div>
+      </div>
+    </div>
+
+    <p class="footer-quote">
+      "Every realm shares the same truth: power is taken, never given —<br/>
+      whether by spell, circuit, starship, or the silence between stars."
+    </p>
+    <p class="footer-copy">THE CONVERGENCE &nbsp;·&nbsp; NAVIGATION PORTAL &nbsp;·&nbsp; ALL REALMS CONNECTED</p>
+    <div id="runtime">LOADING...</div>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+/* ── STARFIELD ── */
+(function(){
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [], W, H;
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars(){
+    stars = [];
+    const count = Math.floor(W * H / 3000);
+    for(let i=0; i<count; i++){
+      stars.push({
+        x: Math.random()*W, y: Math.random()*H,
+        r: Math.random()*1.2+0.2,
+        o: Math.random()*0.7+0.1,
+        speed: Math.random()*0.3+0.05,
+        twinkle: Math.random()*Math.PI*2
+      });
+    }
+  }
+
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    frame++;
+    stars.forEach(s=>{
+      s.twinkle += 0.01 + s.speed*0.02;
+      const alpha = s.o * (0.6 + 0.4*Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', ()=>{ resize(); initStars(); });
+  resize(); initStars(); draw();
+})();
+
+/* ── SCROLL REVEAL ── */
+(function(){
+  const sections = document.querySelectorAll('.faction-section');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  sections.forEach(s=> obs.observe(s));
+  // Trigger first section immediately
+  sections[0].classList.add('visible');
+})();
+
+/* ── SMOOTH SCROLL TO FACTION ── */
+function scrollToFaction(id){
+  const el = document.getElementById('sect-'+id);
+  if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  // Tab active state
+  document.querySelectorAll('.faction-tab').forEach(t=>t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+
+/* ── COSMIC HORROR CARD MOUSE GLOW ── */
+document.querySelectorAll('.card-ch').forEach(card=>{
+  card.addEventListener('mousemove', e=>{
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left)/rect.width)*100;
+    const y = ((e.clientY - rect.top)/rect.height)*100;
+    card.style.setProperty('--mx', x+'%');
+    card.style.setProperty('--my', y+'%');
+  });
+});
+
+/* ── RUNTIME CLOCK ── */
+(function tick(){
+  const d = new Date();
+  const h = String(d.getHours()).padStart(2,'0');
+  const m = String(d.getMinutes()).padStart(2,'0');
+  const s = String(d.getSeconds()).padStart(2,'0');
+  document.getElementById('runtime').textContent =
+    `UPTIME: ${h}:${m}:${s}  ·  NODE: CONVERGENCE-01  ·  ALL REALMS NOMINAL`;
+  setTimeout(tick, 1000);
+})();
+
+/* ── CARD TITLE FLICKER ON HOVER ── */
+document.querySelectorAll('.nav-card').forEach(card=>{
+  const t = card.querySelector('.card-title');
+  card.addEventListener('mouseenter', ()=>{
+    t.style.transition = 'color 0.04s';
+    t.style.color = '#ffffff';
+    setTimeout(()=>{ t.style.color=''; }, 80);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+BasicInfo:
+  FirstName: Edward
+  LastName: Crosby
+  Photo: img/edheadshotsmall.jpg
+  Contacts:
+    - Icon: fas fa-envelope
+      Info: https://linktr.ee/edward_c
+
+Profile: Systems Administrator with over 20 years’ experience in Windows and Linux operating systems. Knowledge and skills in server, network, and storage technologies. Extensive experience in troubleshooting and problem solving. Passionate about technology and the Linux operating system.
+
+Experience:
+  - Employer: Aerodyne Industries/National Aeronautics and Space Administration
+    Place: Kennedy Space Center, FL
+    Positions:
+      - Title: LCS Linux Systems Administrator
+        Date: November 2022 - Present
+        Details:
+          - Create and maintain LCS Systems Ubuntu Server and Red Hat Enterprise Linux operating system image for the Artemis program
+          - Provision Ubuntu Server and Red Hat Enterprise Linux image to servers for the Artemis program
+          - Provision, support and troubleshoot Linux KVM Virtual Environment for the Artemis program
+          - Support and troubleshoot over 500 Linux servers in development, testing and operations for the Artemis program
+      - Title: Master Console Operator/Systems Administrator
+        Date: February 2019 – November 2022
+        Details:
+          - Provision Red Hat Enterprise Linux to servers and IBM AIX to LPARs
+          - Deploy LCS launch systems software to RHEL and AIX server
+          - Troubleshoot RHEL and AIX servers for the Artemis program
+          - Health monitoring of launch systems as a member of the Terminal Count team during testing and Terminal Count for Artemis I
+          - Support launch operations as a member of the Terminal Count team during testing and Terminal Count for Artemis I
+          - Active Directory administration
+  - Employer: Insight Global/National Aeronautics and Space Administration
+    Place: Kennedy Space Center, FL
+    Positions:
+      - Title: Master Console Operator/Systems Administrator
+        Date: February 2018 - February 2019
+        Details:
+          - Provision Red Hat Enterprise Linux to servers and IBM AIX to LPARs
+          - Deploy LCS launch systems software to RHEL and AIX server
+          - Troubleshoot RHEL and AIX servers for the Artemis program
+          - Health monitoring of launch systems for the Artemis program
+          - Support launch operations for the Artemis program
+          - Active Directory administration
+  - Employer: ABC Fine Wine & Spirits
+    Place: Orlando, FL
+    Positions:
+      - Title: Sr. Systems Administrator
+        Date: October 2012 - February 2018
+        Details:
+          - Supported and troubleshot over 150 Windows servers
+          - Supported and troubleshot 10 Red Hat servers
+          - Supported and troubleshot VMware vSphere environment
+          - Supported and troubleshot network infrastructure
+          - Provisioned and configured virtual servers for internal environment
+          - Ensured backup integrity for all servers
+          - Ensured Red Hat servers remain current with latest updates
+          - Created and updated bash shell scripts for post-server build deployment, remote YUM updates and other Linux system administration task
+          - Ensured all secured Red Hat servers remain PCI compliant using CIS benchmarks
+          - Active Directory and Microsoft Office 365 administration
+
+Education:
+  - Course: Bachelor of Science in Information Technology
+    Place: Middle Georgia State University
+    Date: August 2022 - Present
+    Details: Concentration in Network Technologies & Administration
+
+  - Course: Associate of Applied Science in Information Technology
+    Place: Purdue University Global
+    Date: October 2021
+    Details: Concentration in Network Technologies & Administration
+
+Skills:
+  - Family: Operating Systems
+    Items:
+      - Red Hat Enterprise Linux 6 – 9
+      - AlmaLinux 8 - 10
+      - CentOS 6 – 8
+      - Ubuntu Server 18.04 – 24.04
+      - Windows 2000 – 2012 R2
+      - VMware ESXi 5 & 6
+  - Family: Hardware
+    Items:
+      - Server architecture
+      - Network architecture
+      - Storage architecture
+  - Family: Commercial Applications
+    Items:
+      - Whats Up Gold
+      - Microsoft Exchange
+      - VMware vSphere 5.0 - 6.5
+      - Veritas Backup Exec 8.0 - 2014
+      - Actifio
+      - Quest vRanger
+      - Solarwinds Orion
+      - HP Operations Manager for Unix 9
+  - Family: Cloud Solutions
+    Items:
+      - Amazon Web Services
+      - Digital Ocean
+      - Linode
+  - Family: Open Source and Linux technologies
+    Items:
+      - bash shell scripting
+      - KVM/libvirt
+      - Docker/Podman
+
+
+Certifications:
+  - Red Hat Certified System Administrator (expired)
+  - CompTIA Linux+
+  - Linux Professional Institute LPIC-1 (inactive)
+  - SUSE Certified Linux Administrator
+  - VMware VCP5-DCV (expired)
+  - Microsoft Certified Systems Engineer (expired)
+  - CompTIA A+ (expired)
+
+Interests:
+  - Film
+  - Reading
+  - Technology
+  - Home Lab
+  - Video Games
+  - Tabletop & Tabletop RPG Games

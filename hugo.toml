@@ -1,0 +1,35 @@
+locale = "en-us"
+defaultContentLanguage = "en"
+enableRobotsTXT = true
+enableEmoji = true
+
+theme = "almeida-cv"
+disableKinds = ["page", "section", "taxonomy", "term", "RSS", "sitemap"]
+
+baseURL = "/"
+title = "Edward Crosby dot com"
+#googleAnalytics = ""
+
+[params]
+enableMetaTags = true
+colorLight = "#fff"
+colorDark = "#666"
+colorPageBackground = "#ddd"
+#colorPrimary = "#e3bfb8"
+colorPrimary = "#000000"
+colorSecondary = "#aaa"
+#colorSecondary = "#000000"
+colorIconPrimary = "#fff"
+#colorIconBackground = "#e3bfb8"
+colorIconBackground = "#000000"
+#colorRightColumnBackground = "#f5f5f5"
+colorRightColumnBackground = "#E0E0E0"
+colorRightColumnHeadingText = "#666"
+colorRightColumnBodyText = "#666"
+colorRightColumnIconPrimary = "#fff"
+#colorRightColumnIconBackground = "#e3bfb8"
+colorRightColumnIconBackground = "#000000"
+pages = 1
+# Set this param to 'true' to swap the bar positions
+swapColumns = false
+footerNote = "Hugo | Hugo theme https://github.com/ineesalmeida/almeida-cv | edwardcrosby.com | Since 2025"
