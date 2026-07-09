@@ -6,7 +6,7 @@ BasicInfo:
     - Icon: fas fa-envelope
       Info: https://linktr.ee/edward_c
 
-Profile: Systems Administrator with over 20 years’ experience in Windows and Linux operating systems. Knowledge and skills in server, network, and storage technologies. Extensive experience in troubleshooting and problem solving. Passionate about technology and the Linux operating system.
+Profile: Systems Administrator with over 25 years’ experience in Windows and Linux operating systems. Knowledge and skills in server, network, and storage technologies. Extensive experience in troubleshooting and problem solving. Passionate about technology and the Linux operating system.
 
 Experience:
   - Employer: Aerodyne Industries/National Aeronautics and Space Administration
@@ -15,18 +15,18 @@ Experience:
       - Title: LCS Linux Systems Administrator
         Date: November 2022 - Present
         Details:
-          - Create and maintain LCS Systems Ubuntu Server and Red Hat Enterprise Linux operating system image for the Artemis program
-          - Provision Ubuntu Server and Red Hat Enterprise Linux image to servers for the Artemis program
-          - Provision, support and troubleshoot Linux KVM Virtual Environment for the Artemis program
+          - Create and maintain Launch Control Systems Ubuntu Server and Red Hat Enterprise Linux operating system image for the Artemis program
+          - Deploy Ubuntu Server and Red Hat Enterprise Linux image to servers for the Artemis program
+          - Deploy, support and troubleshoot Linux KVM Virtual Environment for the Artemis program
           - Support and troubleshoot over 500 Linux servers in development, testing and operations for the Artemis program
       - Title: Master Console Operator/Systems Administrator
         Date: February 2019 – November 2022
         Details:
-          - Provision Red Hat Enterprise Linux to servers and IBM AIX to LPARs
-          - Deploy LCS launch systems software to RHEL and AIX server
-          - Troubleshoot RHEL and AIX servers for the Artemis program
+          - Deployed Red Hat Enterprise Linux to servers and IBM AIX to LPARs
+          - Provisioned Launch Control Systems software to RHEL and AIX server
+          - Troubleshot RHEL and AIX servers for the Artemis program
           - Health monitoring of launch systems as a member of the Terminal Count team during testing and Terminal Count for Artemis I
-          - Support launch operations as a member of the Terminal Count team during testing and Terminal Count for Artemis I
+          - Supported launch operations as a member of the Terminal Count team during testing and Terminal Count for Artemis I
           - Active Directory administration
   - Employer: Insight Global/National Aeronautics and Space Administration
     Place: Kennedy Space Center, FL
@@ -34,9 +34,9 @@ Experience:
       - Title: Master Console Operator/Systems Administrator
         Date: February 2018 - February 2019
         Details:
-          - Provision Red Hat Enterprise Linux to servers and IBM AIX to LPARs
-          - Deploy LCS launch systems software to RHEL and AIX server
-          - Troubleshoot RHEL and AIX servers for the Artemis program
+          - Deployed Red Hat Enterprise Linux to servers and IBM AIX to LPARs
+          - Provisioned Launch Control Systems software to RHEL and AIX server
+          - Troubleshot RHEL and AIX servers for the Artemis program
           - Health monitoring of launch systems for the Artemis program
           - Support launch operations for the Artemis program
           - Active Directory administration
@@ -50,7 +50,7 @@ Experience:
           - Supported and troubleshot 10 Red Hat servers
           - Supported and troubleshot VMware vSphere environment
           - Supported and troubleshot network infrastructure
-          - Provisioned and configured virtual servers for internal environment
+          - Deployed and configured virtual servers for internal environment
           - Ensured backup integrity for all servers
           - Ensured Red Hat servers remain current with latest updates
           - Created and updated bash shell scripts for post-server build deployment, remote YUM updates and other Linux system administration task
