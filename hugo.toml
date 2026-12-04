@@ -6,7 +6,7 @@ enableEmoji = true
 theme = "almeida-cv"
 disableKinds = ["page", "section", "taxonomy", "term", "RSS", "sitemap"]
 
-baseURL = "/"
+baseURL = "https://www.edwardcrosby.com"
 title = "Edward Crosby dot com"
 #googleAnalytics = ""
 
