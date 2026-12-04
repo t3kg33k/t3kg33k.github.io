@@ -1,0 +1,160 @@
+// Site-level overrides for the almeida-cv theme.
+// The theme is a fixed 120rem-wide "A4 sheet"; these rules make it fluid.
+
+// ---------------------------------------------------------------------------
+// Desktop / tablet landscape: scale the whole sheet down to fit the viewport
+// width. Height is still allowed to scroll (a CV is longer than one screen).
+// ---------------------------------------------------------------------------
+@media screen and (min-width: 1024px) {
+    html {
+        // 1rem is 10px at the theme's design width of 120rem.
+        // Below ~1248px this shrinks 1rem so 120rem always fits with a margin.
+        font-size: min(10px, calc((100vw - 48px) / 120));
+    }
+
+    .content {
+        margin: 3rem 0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phones and tablets: stop scaling the sheet and reflow it into one column.
+// 1rem goes back to 10px, with a readable 16px body size.
+// ---------------------------------------------------------------------------
+@media screen and (max-width: 1023px) {
+    html {
+        font-size: 62.5%; // 1rem = 10px
+    }
+
+    body {
+        min-height: 100vh;
+        font-size: 1.6rem;
+        line-height: 1.6;
+    }
+
+    .content {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        min-height: 0;
+        margin: 0;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        box-shadow: none;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+    }
+
+    .content__left,
+    .content__right {
+        position: relative;
+        float: none;
+        width: 100%;
+        height: auto;
+        right: auto;
+        left: auto;
+        padding: 2.8rem 2rem;
+    }
+
+    .content__right {
+        box-shadow: none;
+        -webkit-box-shadow: none;
+        -moz-box-shadow: none;
+    }
+
+    // The footer note was absolutely pinned to the bottom of the sheet.
+    .content__left::after {
+        position: static;
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba($color-dark, 0.2);
+    }
+
+    .mainHeading {
+        font-size: clamp(3rem, 9vw, 5rem);
+    }
+
+    // Two-line headers need to grow instead of overlapping.
+    .experience__header,
+    .experience__subheader {
+        display: block;
+        height: auto;
+    }
+
+    .experience__company,
+    .experience__position,
+    .experience__date,
+    .experience__place {
+        float: none;
+        width: 100%;
+        text-align: left;
+    }
+
+    .experience__position {
+        margin-left: 0;
+    }
+
+    .experience__date {
+        margin-bottom: 0.5rem;
+    }
+
+    .experience__badge {
+        font-size: 1.2rem;
+    }
+
+    // Shrink and re-center the avatar for small screens.
+    .avatar {
+        height: auto;
+        padding: 1rem 0 2rem;
+        overflow: visible;
+    }
+
+    .avatar__container {
+        position: relative;
+        left: auto;
+        transform: none;
+        width: 20rem;
+        height: 20rem;
+        margin: 0 auto;
+        clip-path: circle(50% at 50% 50%);
+
+        &:hover {
+            width: 20rem;
+        }
+    }
+
+    .avatar__img {
+        position: static;
+        transform: none;
+        width: 100%;
+        height: 100%;
+
+        &:hover {
+            width: 100%;
+        }
+    }
+
+    // Contact rows were vertically centered with absolute positioning; let
+    // them flow normally when a long address wraps onto two lines.
+    .contact__item {
+        font-size: 1.4rem;
+    }
+
+    .contact__item > span,
+    .references__contact > span {
+        position: static;
+        transform: none;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .references__item {
+        min-width: 100%;
+    }
+}
