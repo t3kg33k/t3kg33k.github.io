@@ -9,11 +9,19 @@
     html {
         // 1rem is 10px at the theme's design width of 120rem.
         // Below ~1248px this shrinks 1rem so 120rem always fits with a margin.
-        font-size: min(10px, calc((100vw - 48px) / 120));
+        // Equivalent to (100vw - 48px) / 120, written without min() so the
+        // older Sass compiler used by the GitHub Actions build accepts it.
+        font-size: calc(0.833333vw - 0.4px);
     }
 
     .content {
         margin: 3rem 0;
+    }
+}
+
+@media screen and (min-width: 1248px) {
+    html {
+        font-size: 10px;
     }
 }
 
